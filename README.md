@@ -13,4 +13,4 @@ A Django ecommerce project with product browsing, product details, user registra
 
 Add products through the Django admin at `/admin/`.
 
-The local database and admin account are not included in the GitHub repository. The checkout is for demonstration and is not connected to a real payment provider.
+The local database and admin account are not included in the GitHub repository. Checkout is for demonstration and is not connected to a real payment provider.

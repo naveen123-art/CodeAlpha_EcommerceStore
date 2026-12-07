@@ -1,0 +1,386 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My account | CodeAlpha Store</title>
+  <link rel="stylesheet" href="{% static 'store/account.css' %}?v=3">
+</head>
+<body>
+  <div class="page-background" aria-hidden="true">
+    <div class="orb orb-peach"></div>
+    <div class="orb orb-blue"></div>
+    <div class="orb orb-mint"></div>
+  </div>
+
+  <header class="account-header glass-panel">
+    <a class="brand" href="{% url 'home' %}">
+      <span class="brand-name">CODEALPHA <span>STORE</span></span>
+      <span class="brand-tagline">Good finds, delivered.</span>
+    </a>
+    <a class="back-link" href="{% url 'home' %}">← Back to store</a>
+  </header>
+
+  <main class="account-page">
+    <section class="account-intro">
+      <p class="eyebrow">YOUR PROFILE</p>
+      <h1>My account</h1>
+      <p>Manage your profile, delivery addresses, payment labels, and orders.</p>
+    </section>
+
+    {% if messages %}
+      <div class="messages" role="status">
+        {% for message in messages %}
+          <p class="message {{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="account-sections">
+
+      <!-- Edit profile -->
+      <details class="account-dropdown glass-panel">
+        <summary>
+          <span class="section-icon" aria-hidden="true">✦</span>
+          <span class="dropdown-heading">
+            <strong>Edit profile</strong>
+            <small>Name, email address, and phone number</small>
+          </span>
+          <span class="dropdown-arrow" aria-hidden="true">⌄</span>
+        </summary>
+
+        <form class="dropdown-content" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="save_profile">
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="username">Username</label>
+              <input id="username" type="text" value="{{ user.username }}" readonly>
+              <small>Your username can’t be changed here.</small>
+            </div>
+
+            <div class="field">
+              <label for="first_name">First name</label>
+              <input id="first_name" name="first_name" type="text"
+                     value="{{ user.first_name }}" autocomplete="given-name" required>
+            </div>
+
+            <div class="field">
+              <label for="last_name">Last name</label>
+              <input id="last_name" name="last_name" type="text"
+                     value="{{ user.last_name }}" autocomplete="family-name" required>
+            </div>
+
+            <div class="field">
+              <label for="email">Email address</label>
+              <input id="email" name="email" type="email"
+                     value="{{ user.email }}" autocomplete="email" required>
+            </div>
+
+            <div class="field">
+              <label for="phone">Phone number</label>
+              <input id="phone" name="phone" type="tel"
+                     value="{{ profile.phone }}" autocomplete="tel">
+            </div>
+          </div>
+
+          <button class="save-button" type="submit">Save profile</button>
+        </form>
+      </details>
+
+      <!-- Addresses -->
+      <details class="account-dropdown glass-panel">
+        <summary>
+          <span class="section-icon" aria-hidden="true">⌂</span>
+          <span class="dropdown-heading">
+            <strong>Edit addresses</strong>
+            <small>Add addresses and choose the one shown on the home page</small>
+          </span>
+          <span class="dropdown-arrow" aria-hidden="true">⌄</span>
+        </summary>
+
+        <div class="dropdown-content">
+          {% for address in addresses %}
+            <article class="saved-card">
+              <div class="saved-card-heading">
+                <div>
+                  <strong>{{ address.label }}</strong>
+                  {% if address.is_default %}
+                    <span class="default-badge">Current address</span>
+                  {% endif %}
+                </div>
+                <p>{{ address.recipient_name }}{% if address.phone %} · {{ address.phone }}{% endif %}</p>
+              </div>
+
+              <p class="saved-address">
+                {{ address.address_line_1 }}
+                {% if address.address_line_2 %}, {{ address.address_line_2 }}{% endif %},
+                {{ address.city }}{% if address.state_or_region %}, {{ address.state_or_region }}{% endif %},
+                {{ address.postal_code }}, {{ address.country }}
+              </p>
+
+              <details class="address-edit-dropdown">
+                <summary>Edit address</summary>
+                <form class="address-edit-form" method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="edit_address">
+                  <input type="hidden" name="address_id" value="{{ address.id }}">
+
+                  <div class="field-grid">
+                    <div class="field">
+                      <label for="edit-label-{{ address.id }}">Address label</label>
+                      <input id="edit-label-{{ address.id }}" name="label" type="text" value="{{ address.label }}" required>
+                    </div>
+                    <div class="field">
+                      <label for="edit-recipient-{{ address.id }}">Recipient name</label>
+                      <input id="edit-recipient-{{ address.id }}" name="recipient_name" type="text" value="{{ address.recipient_name }}">
+                    </div>
+                    <div class="field">
+                      <label for="edit-phone-{{ address.id }}">Phone number</label>
+                      <input id="edit-phone-{{ address.id }}" name="address_phone" type="tel" value="{{ address.phone }}">
+                    </div>
+                    <div class="field full-width">
+                      <label for="edit-line1-{{ address.id }}">Address line 1</label>
+                      <input id="edit-line1-{{ address.id }}" name="address_line_1" type="text" value="{{ address.address_line_1 }}" required>
+                    </div>
+                    <div class="field full-width">
+                      <label for="edit-line2-{{ address.id }}">Address line 2</label>
+                      <input id="edit-line2-{{ address.id }}" name="address_line_2" type="text" value="{{ address.address_line_2 }}">
+                    </div>
+                    <div class="field">
+                      <label for="edit-city-{{ address.id }}">City</label>
+                      <input id="edit-city-{{ address.id }}" name="city" type="text" value="{{ address.city }}" required>
+                    </div>
+                    <div class="field">
+                      <label for="edit-state-{{ address.id }}">State / region</label>
+                      <input id="edit-state-{{ address.id }}" name="state_or_region" type="text" value="{{ address.state_or_region }}">
+                    </div>
+                    <div class="field">
+                      <label for="edit-postal-{{ address.id }}">Postal code</label>
+                      <input id="edit-postal-{{ address.id }}" name="postal_code" type="text" value="{{ address.postal_code }}" required>
+                    </div>
+                    <div class="field">
+                      <label for="edit-country-{{ address.id }}">Country</label>
+                      <input id="edit-country-{{ address.id }}" name="country" type="text" value="{{ address.country }}" required>
+                    </div>
+                  </div>
+
+                  <label class="checkbox-row">
+                    <input type="checkbox" name="make_default" {% if address.is_default %}checked{% endif %}>
+                    Make this my current address
+                  </label>
+                  <button class="save-button" type="submit">Save address</button>
+                </form>
+              </details>
+
+              <div class="saved-card-actions">
+                {% if not address.is_default %}
+                  <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="set_default_address">
+                    <input type="hidden" name="address_id" value="{{ address.id }}">
+                    <button class="small-button" type="submit">Use this address</button>
+                  </form>
+                {% endif %}
+
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="delete_address">
+                  <input type="hidden" name="address_id" value="{{ address.id }}">
+                  <button class="text-button" type="submit">Remove</button>
+                </form>
+              </div>
+            </article>
+          {% empty %}
+            <p class="empty-note">You haven’t added an address yet.</p>
+          {% endfor %}
+
+          <form class="add-form" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_address">
+            <h3>Add an address</h3>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="label">Address label</label>
+                <input id="label" name="label" type="text" placeholder="Home, Work..." required>
+              </div>
+
+              <div class="field">
+                <label for="recipient_name">Recipient name</label>
+                <input id="recipient_name" name="recipient_name" type="text"
+                       value="{{ user.get_full_name }}" autocomplete="name">
+              </div>
+
+              <div class="field">
+                <label for="address_phone">Phone number</label>
+                <input id="address_phone" name="address_phone" type="tel" autocomplete="tel">
+              </div>
+
+              <div class="field full-width">
+                <label for="address_line_1">Address line 1</label>
+                <input id="address_line_1" name="address_line_1" type="text"
+                       autocomplete="address-line1" required>
+              </div>
+
+              <div class="field full-width">
+                <label for="address_line_2">Address line 2 <span>(optional)</span></label>
+                <input id="address_line_2" name="address_line_2" type="text"
+                       autocomplete="address-line2">
+              </div>
+
+              <div class="field">
+                <label for="city">City</label>
+                <input id="city" name="city" type="text"
+                       autocomplete="address-level2" required>
+              </div>
+
+              <div class="field">
+                <label for="state_or_region">State / region</label>
+                <input id="state_or_region" name="state_or_region" type="text"
+                       autocomplete="address-level1">
+              </div>
+
+              <div class="field">
+                <label for="postal_code">Postal code</label>
+                <input id="postal_code" name="postal_code" type="text"
+                       autocomplete="postal-code" required>
+              </div>
+
+              <div class="field">
+                <label for="country">Country</label>
+                <input id="country" name="country" type="text"
+                       autocomplete="country-name" required>
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" name="make_default">
+              Make this my current address
+            </label>
+
+            <button class="save-button" type="submit">Add address</button>
+          </form>
+        </div>
+      </details>
+
+      <!-- Payment labels -->
+      <details class="account-dropdown glass-panel">
+        <summary>
+          <span class="section-icon" aria-hidden="true">◈</span>
+          <span class="dropdown-heading">
+            <strong>Edit payment details</strong>
+            <small>Save a payment label for your reference</small>
+          </span>
+          <span class="dropdown-arrow" aria-hidden="true">⌄</span>
+        </summary>
+
+        <div class="dropdown-content">
+          <p class="security-note">
+            This store demo does not process payments. Never enter a full card number,
+            CVV, UPI PIN, or banking password here.
+          </p>
+
+          {% for payment in payment_methods %}
+            <article class="saved-card payment-card">
+              <div>
+                <strong>{{ payment.label }}</strong>
+                <p>
+                  {{ payment.get_payment_type_display }}
+                  {% if payment.last_four %} · ending in {{ payment.last_four }}{% endif %}
+                </p>
+              </div>
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_payment">
+                <input type="hidden" name="payment_id" value="{{ payment.id }}">
+                <button class="text-button" type="submit">Remove</button>
+              </form>
+            </article>
+          {% empty %}
+            <p class="empty-note">No payment labels saved.</p>
+          {% endfor %}
+
+          <form class="add-form" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_payment">
+            <h3>Add a payment label</h3>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="payment_type">Payment type</label>
+                <select id="payment_type" name="payment_type" required>
+                  <option value="">Choose one</option>
+                  <option value="card">Card</option>
+                  <option value="upi">UPI</option>
+                  <option value="netbanking">Netbanking</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="payment_label">Label</label>
+                <input id="payment_label" name="payment_label" type="text"
+                       placeholder="Example: Personal card" required>
+              </div>
+
+              <div class="field">
+                <label for="last_four">Card’s last four digits</label>
+                <input id="last_four" name="last_four" type="text"
+                       inputmode="numeric" maxlength="4" pattern="[0-9]{4}"
+                       placeholder="Only for cards">
+              </div>
+            </div>
+
+            <button class="save-button" type="submit">Save payment label</button>
+          </form>
+        </div>
+      </details>
+
+      <!-- Past orders -->
+      <details class="account-dropdown glass-panel">
+        <summary>
+          <span class="section-icon" aria-hidden="true">▤</span>
+          <span class="dropdown-heading">
+            <strong>Past orders</strong>
+            <small>Review orders placed with this account</small>
+          </span>
+          <span class="dropdown-arrow" aria-hidden="true">⌄</span>
+        </summary>
+
+        <div class="dropdown-content">
+          {% for order in orders %}
+            <article class="saved-card order-card">
+              <div class="saved-card-heading">
+                <strong>Order #{{ order.id }}</strong>
+                <span class="order-status">{{ order.get_status_display }}</span>
+              </div>
+              <p>{{ order.created_at|date:"M j, Y" }} · Total ₹{{ order.total }}</p>
+
+              <ul class="order-items">
+                {% for item in order.items.all %}
+                  <li>{{ item.product_name }} × {{ item.quantity }} — ₹{{ item.unit_price }}</li>
+                {% endfor %}
+              </ul>
+
+              <p class="saved-address">
+                <strong>Delivery address:</strong> {{ order.shipping_address }}
+              </p>
+            </article>
+          {% empty %}
+            <p class="empty-note">You don’t have any past orders yet.</p>
+          {% endfor %}
+        </div>
+      </details>
+    </div>
+
+    <p class="page-note">Your details help us prepare your orders.</p>
+
+    <form class="logout-form" method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button class="logout-button" type="submit">Log out</button>
+    </form>
+  </main>
+</body>
+</html>

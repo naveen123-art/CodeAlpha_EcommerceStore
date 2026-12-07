@@ -1,0 +1,52 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account | CodeAlpha Store</title>
+  <link rel="stylesheet" href="{% static 'store/register.css' %}">
+</head>
+<body>
+  <main class="register-scene">
+    <a class="brand" href="{% url 'home' %}">
+      <span class="brand-name">CODEALPHA <span>STORE</span></span>
+      <span class="brand-tagline">Good finds, delivered.</span>
+    </a>
+
+    <section class="register-card">
+      <p class="eyebrow">JOIN THE STORE</p>
+      <h1>Create your account</h1>
+      <p class="subtitle">Save your details and keep track of your orders.</p>
+
+      <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="form-errors">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+
+          {% if field.help_text %}
+            <small class="help-text">{{ field.help_text|safe }}</small>
+          {% endif %}
+
+          {% if field.errors %}
+            <div class="form-errors">{{ field.errors }}</div>
+          {% endif %}
+        {% endfor %}
+
+        <button type="submit">Create account</button>
+      </form>
+
+      <p class="login-link">
+        Already have an account?
+        <a href="{% url 'login' %}">Log in</a>
+      </p>
+    </section>
+  </main>
+</body>
+</html>

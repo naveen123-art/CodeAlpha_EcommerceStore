@@ -1,0 +1,196 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your cart | CodeAlpha Store</title>
+  <link rel="stylesheet" href="{% static 'store/cart.css' %}?v=2">
+</head>
+<body>
+  <div class="page-background" aria-hidden="true">
+    <div class="orb orb-peach"></div>
+    <div class="orb orb-blue"></div>
+    <div class="orb orb-mint"></div>
+  </div>
+
+  <header class="cart-header glass-panel">
+    <a class="brand" href="{% url 'home' %}">
+      <span class="brand-name">CODEALPHA <span>STORE</span></span>
+      <span class="brand-tagline">Good finds, delivered.</span>
+    </a>
+    <a class="continue-link" href="{% url 'home' %}">
+      Continue shopping <span aria-hidden="true">↗</span>
+    </a>
+  </header>
+
+  <main class="cart-page">
+    <div class="page-heading">
+      <p class="eyebrow">YOUR PICKS</p>
+      <h1>Your shopping cart</h1>
+      <p class="item-count">{{ cart_count }} item{{ cart_count|pluralize }} in your cart</p>
+    </div>
+
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <p class="message {{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if items %}
+      <div class="cart-layout">
+        <section class="cart-items" aria-label="Products in your cart">
+          {% for item in items %}
+            <article class="cart-item glass-panel">
+              <a class="item-image" href="{% url 'product_detail' item.product.id %}">
+                {% if item.product.image_url %}
+                  <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+                {% else %}
+                  <span class="image-placeholder">CA</span>
+                {% endif %}
+              </a>
+
+              <div class="item-info">
+                <a class="item-name" href="{% url 'product_detail' item.product.id %}">
+                  {{ item.product.name }}
+                </a>
+                <p class="item-category">{{ item.product.category }}</p>
+
+                <form
+                  class="quantity-form"
+                  method="post"
+                  action="{% url 'update_cart_quantity' item.product.id %}"
+                >
+                  {% csrf_token %}
+                  <button
+                    type="submit"
+                    name="action"
+                    value="decrease"
+                    aria-label="Decrease quantity"
+                    {% if item.quantity <= 1 %}disabled{% endif %}
+                  >−</button>
+
+                  <span class="current-quantity">{{ item.quantity }}</span>
+
+                  <button
+                    type="submit"
+                    name="action"
+                    value="increase"
+                    aria-label="Increase quantity"
+                    {% if item.quantity >= item.product.stock %}disabled{% endif %}
+                  >+</button>
+                </form>
+
+                <form method="post" action="{% url 'remove_from_cart' item.product.id %}">
+                  {% csrf_token %}
+                  <button class="remove-button" type="submit">Remove</button>
+                </form>
+              </div>
+
+              <div class="item-pricing">
+                <p class="unit-price">₹{{ item.product.price }} each</p>
+                <p class="item-total">₹{{ item.item_total }}</p>
+              </div>
+            </article>
+          {% endfor %}
+        </section>
+
+        <aside class="order-panel glass-panel">
+          <h2>Order summary</h2>
+
+          <form class="coupon-form" method="post" action="{% url 'cart' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="apply_coupon">
+            <label for="coupon-code">Coupon code</label>
+            <div class="coupon-row">
+              <input
+                id="coupon-code"
+                name="coupon_code"
+                type="text"
+                value="{{ coupon_code }}"
+                placeholder="Enter code"
+              >
+              <button type="submit">Apply</button>
+            </div>
+            <small>Try the sample code WELCOME10 for 10% off.</small>
+          </form>
+
+          <div class="summary-lines">
+            <div><span>Subtotal</span><strong>₹{{ subtotal }}</strong></div>
+            {% if discount %}
+              <div class="discount-line">
+                <span>Coupon discount</span>
+                <strong>- ₹{{ discount }}</strong>
+              </div>
+            {% endif %}
+            <div class="total-line">
+              <span>Total</span>
+              <strong>₹{{ total }}</strong>
+            </div>
+          </div>
+
+          {% if user.is_authenticated %}
+            {% if default_address %}
+              <div class="checkout-address">
+                <strong>Delivering to</strong>
+                <p>
+                  {{ default_address.city }}
+                  {% if default_address.state_or_region %}, {{ default_address.state_or_region }}{% endif %}
+                </p>
+                <a href="{% url 'account' %}">Change address</a>
+              </div>
+
+              <form class="checkout-form" method="post" action="{% url 'checkout' %}">
+                {% csrf_token %}
+
+                <fieldset class="payment-methods">
+                  <legend>Choose a payment method</legend>
+                  <label>
+                    <input type="radio" name="payment_method" value="upi" required checked>
+                    UPI
+                  </label>
+                  <label>
+                    <input type="radio" name="payment_method" value="netbanking">
+                    Netbanking
+                  </label>
+                  <label>
+                    <input type="radio" name="payment_method" value="card">
+                    Credit or debit card
+                  </label>
+                  <label>
+                    <input type="radio" name="payment_method" value="cod">
+                    Cash on delivery
+                  </label>
+                </fieldset>
+
+                <button class="pay-button" type="submit">
+                  Place order · ₹{{ total }}
+                </button>
+                <p class="payment-note">Demo checkout only. No payment will be charged.</p>
+              </form>
+            {% else %}
+              <p class="payment-note">
+                Add and set a default delivery address in your
+                <a href="{% url 'account' %}">account</a> before ordering.
+              </p>
+            {% endif %}
+          {% else %}
+            <p class="payment-note">
+              <a href="{% url 'login' %}?next=/cart/">Log in</a> to place your order.
+            </p>
+          {% endif %}
+        </aside>
+      </div>
+    {% else %}
+      <section class="empty-cart glass-panel">
+        <span class="empty-icon" aria-hidden="true">♧</span>
+        <h2>Your cart is waiting for a good find</h2>
+        <p>Add something from the collection and it will appear here.</p>
+        <a class="shop-button" href="{% url 'home' %}">Browse products</a>
+      </section>
+    {% endif %}
+  </main>
+</body>
+</html>

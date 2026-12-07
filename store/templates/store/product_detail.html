@@ -1,0 +1,71 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ product.name }} | CodeAlpha Store</title>
+  <link rel="stylesheet" href="{% static 'store/product_detail.css' %}">
+</head>
+<body>
+  <div class="page-background" aria-hidden="true">
+    <div class="orb orb-peach"></div>
+    <div class="orb orb-blue"></div>
+    <div class="orb orb-mint"></div>
+  </div>
+
+  <header class="detail-header glass-panel">
+    <a class="brand" href="{% url 'home' %}">
+      <span class="brand-name">CODEALPHA <span>STORE</span></span>
+      <span class="brand-tagline">Good finds, delivered.</span>
+    </a>
+    <a class="header-link" href="{% url 'login' %}">Account ↗</a>
+  </header>
+
+  <main class="detail-page">
+    <a class="back-link" href="{% url 'home' %}">← Back to the collection</a>
+
+    <article class="detail-card glass-panel">
+      <div class="detail-image">
+        {% if product.image_url %}
+          <img src="{{ product.image_url }}" alt="{{ product.name }}">
+        {% else %}
+          <div class="image-placeholder">
+            <span>CA</span>
+            <small>Product image coming soon</small>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="detail-info">
+        <p class="category-label">{{ product.category }}</p>
+        <p class="eyebrow">A GOOD FIND FOR YOUR EVERYDAY</p>
+        <h1>{{ product.name }}</h1>
+        <p class="detail-price">{{ product.price }}</p>
+
+        <div class="description-block">
+          <h2>About this product</h2>
+          <p>{{ product.description|linebreaksbr }}</p>
+        </div>
+
+        {% if product.stock > 0 %}
+          <p class="stock-message"><span></span>{{ product.stock }} in stock</p>
+          <button class="cart-button" type="button" disabled title="We’re connecting the cart next">
+            Add to cart
+          </button>
+        {% else %}
+          <p class="stock-message sold-out"><span></span>Currently out of stock</p>
+          <button class="cart-button" type="button" disabled>Out of stock</button>
+        {% endif %}
+
+        <div class="product-facts">
+          <div><span>Category</span><strong>{{ product.category }}</strong></div>
+          <div><span>Availability</span><strong>Available</strong></div>
+        </div>
+      </div>
+    </article>
+
+    <p class="page-note">A brighter way to find your next favorite thing.</p>
+  </main>
+</body>
+</html>

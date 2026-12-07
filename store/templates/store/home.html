@@ -1,0 +1,464 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodeAlpha Store</title>
+  <link rel="stylesheet" href="{% static 'store/home.css' %}?v=10">
+</head>
+<body>
+  <div class="page-background" aria-hidden="true">
+    <div class="orb orb-peach"></div>
+    <div class="orb orb-blue"></div>
+    <div class="orb orb-mint"></div>
+  </div>
+
+  <header class="site-header glass-panel">
+    <div class="menu-wrap">
+      <button class="menu-toggle" type="button" aria-label="Open navigation menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="sidebar-menu" aria-label="Main navigation">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'home' %}#categories">Categories</a>
+        <a href="{% url 'home' %}#featured">New arrivals</a>
+        <a href="{% url 'home' %}#promotions">Deals</a>
+        <a href="{% url 'home' %}#site-footer">About</a>
+      </nav>
+    </div>
+
+    <a class="brand" href="{% url 'home' %}">
+      <span class="brand-name">CODEALPHA <span>STORE</span></span>
+      <span class="brand-tagline">Good finds, delivered.</span>
+    </a>
+
+    {% if user.is_authenticated %}
+      <div class="delivery-location">
+        <span class="delivery-location-icon" aria-hidden="true">⌖</span>
+
+        <span class="delivery-address-text">
+          {% if current_address %}
+            <strong>
+              {{ current_address.city }}{% if current_address.state_or_region %}, {{ current_address.state_or_region }}{% endif %}
+            </strong>
+          {% else %}
+            <strong>Add your delivery address</strong>
+          {% endif %}
+        </span>
+
+        <a href="{% url 'account' %}">Change</a>
+      </div>
+    {% endif %}
+
+    <div class="header-tools">
+      <form
+        class="search-form"
+        method="get"
+        action="{% url 'home' %}"
+        autocomplete="off"
+      >
+        <label class="sr-only" for="product-search">Search products</label>
+        <input
+          id="product-search"
+          type="search"
+          name="q"
+          value="{{ query }}"
+          placeholder="Search by product or category..."
+          aria-label="Search by product name or category"
+          aria-controls="search-suggestions"
+          aria-expanded="false"
+        >
+        <button type="submit" aria-label="Search">⌕</button>
+
+        <div
+          id="search-suggestions"
+          class="search-suggestions"
+          role="listbox"
+          hidden
+        ></div>
+      </form>
+
+      <div class="header-actions">
+        <a class="account-link" href="{% url 'account' %}">
+          <span aria-hidden="true">♙</span>
+          <span>Account</span>
+        </a>
+
+        <a class="cart-button" href="{% url 'cart' %}" aria-label="Open cart with {{ cart_count }} items">
+          <span aria-hidden="true">♧</span>
+          <span>Cart</span>
+          <span class="cart-count">{{ cart_count }}</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy glass-panel">
+        <p class="eyebrow">A LITTLE JOY IN EVERY ORDER</p>
+        <h1>Find your next<br><span>favorite thing.</span></h1>
+        <p class="hero-description">
+          Thoughtful picks for your everyday. Explore the collection and discover
+          something you’ll love.
+        </p>
+        <a class="primary-button" href="#featured">
+          Explore the collection <span aria-hidden="true">↓</span>
+        </a>
+        <p class="hero-note"><span aria-hidden="true">✦</span> Good finds, picked for you</p>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        <div class="floating-sphere sphere-large"></div>
+        <div class="floating-sphere sphere-small"></div>
+      </div>
+    </section>
+
+    <section class="collection" id="featured">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">THE GOOD STUFF</p>
+          <h2>Featured products</h2>
+        </div>
+        <p class="product-count">
+          {{ products|length }} item{{ products|length|pluralize }}
+        </p>
+      </div>
+
+      {% if query or selected_category %}
+        <div class="filter-summary">
+          <span>
+            Showing results
+            {% if query %} for “{{ query }}”{% endif %}
+            {% if selected_category %} in {{ selected_category }}{% endif %}
+          </span>
+          <a href="{% url 'home' %}">Clear filters</a>
+        </div>
+      {% endif %}
+
+      {% if products %}
+        <div class="product-carousel">
+          <div class="product-track">
+            <div class="product-group">
+              {% for product in products %}
+                <article class="product-card glass-panel">
+                  <div class="product-image">
+                    <a
+                      class="product-image-link"
+                      href="{% url 'product_detail' product.id %}"
+                      aria-label="View details for {{ product.name }}"
+                    >
+                      {% if product.image_url %}
+                        <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+                      {% else %}
+                        <div class="image-placeholder">
+                          <span class="placeholder-mark">CA</span>
+                          <span class="placeholder-caption">A good find awaits</span>
+                        </div>
+                      {% endif %}
+                    </a>
+
+                    <a class="category-pill" href="{% url 'home' %}?category={{ product.category|urlencode }}">
+                      {{ product.category }}
+                    </a>
+                  </div>
+
+                  <div class="product-details">
+                    <div class="product-title-row">
+                      <h3>
+                        <a class="product-title-link" href="{% url 'product_detail' product.id %}">
+                          {{ product.name }}
+                        </a>
+                      </h3>
+                      <p class="price">{{ product.price }}</p>
+                    </div>
+
+                    <p class="product-description">
+                      {{ product.description|truncatewords:18 }}
+                    </p>
+
+                    {% if product.stock > 0 %}
+                      <p class="stock-status"><span></span> In stock</p>
+                      <form
+                        class="add-to-cart-form"
+                        method="post"
+                        action="{% url 'add_to_cart' product.id %}"
+                      >
+                        {% csrf_token %}
+                        <button class="add-button" type="submit">
+                          Add to cart <span aria-hidden="true">＋</span>
+                        </button>
+                      </form>
+                    {% else %}
+                      <p class="stock-status sold-out"><span></span> Out of stock</p>
+                      <button class="add-button" type="button" disabled>Out of stock</button>
+                    {% endif %}
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+
+            <div class="product-group product-group-copy" aria-hidden="true" inert>
+              {% for product in products %}
+                <article class="product-card glass-panel">
+                  <div class="product-image">
+                    {% if product.image_url %}
+                      <img src="{{ product.image_url }}" alt="" loading="lazy">
+                    {% else %}
+                      <div class="image-placeholder">
+                        <span class="placeholder-mark">CA</span>
+                        <span class="placeholder-caption">A good find awaits</span>
+                      </div>
+                    {% endif %}
+                    <span class="category-pill">{{ product.category }}</span>
+                  </div>
+
+                  <div class="product-details">
+                    <div class="product-title-row">
+                      <h3>{{ product.name }}</h3>
+                      <p class="price">{{ product.price }}</p>
+                    </div>
+                    <p class="product-description">
+                      {{ product.description|truncatewords:18 }}
+                    </p>
+                    {% if product.stock > 0 %}
+                      <p class="stock-status"><span></span> In stock</p>
+                      <span class="add-button">Add to cart <span aria-hidden="true">＋</span></span>
+                    {% else %}
+                      <p class="stock-status sold-out"><span></span> Out of stock</p>
+                      <span class="add-button">Out of stock</span>
+                    {% endif %}
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="empty-state glass-panel">
+          <div class="empty-icon" aria-hidden="true">✦</div>
+          <h3>No products found</h3>
+          <p>Try another search, or clear your filters to see the full collection.</p>
+          <a class="secondary-button" href="{% url 'home' %}">Show all products</a>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="promotions" id="promotions">
+      <a class="promo-card promo-lilac glass-panel" href="#featured">
+        <span class="promo-icon" aria-hidden="true">✧</span>
+        <span class="promo-copy">
+          <small>THE LATEST PICKS</small>
+          <strong>Something new<br>is waiting.</strong>
+        </span>
+        <span class="promo-arrow" aria-hidden="true">↗</span>
+      </a>
+
+      <a class="promo-card promo-peach glass-panel" href="#categories">
+        <span class="promo-icon" aria-hidden="true">♡</span>
+        <span class="promo-copy">
+          <small>FIND YOUR FAVORITE</small>
+          <strong>Little things.<br>Big delight.</strong>
+        </span>
+        <span class="promo-arrow" aria-hidden="true">↗</span>
+      </a>
+    </section>
+
+    <section class="categories" id="categories">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">BROWSE YOUR WAY</p>
+          <h2>Popular categories</h2>
+        </div>
+      </div>
+
+      {% if categories %}
+        <div class="category-grid">
+          {% for category in categories %}
+            <a class="category-card glass-panel" href="{% url 'home' %}?category={{ category|urlencode }}">
+              <span class="category-icon" aria-hidden="true">{{ category|first|upper }}</span>
+              <span>{{ category }}</span>
+              <span class="category-arrow" aria-hidden="true">↗</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="category-empty">Product categories will appear here when you add products.</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <footer class="site-footer glass-panel" id="site-footer">
+    <div class="footer-brand">
+      <a class="brand" href="{% url 'home' %}">
+        <span class="brand-name">CODEALPHA <span>STORE</span></span>
+        <span class="brand-tagline">Good finds, delivered.</span>
+      </a>
+      <p>Everyday shopping, with a little extra delight.</p>
+    </div>
+
+    <div class="footer-links">
+      <a href="#featured">Shop</a>
+      <a href="{% url 'login' %}">Account</a>
+      <a href="/admin/">Store admin</a>
+    </div>
+
+    <p class="copyright">© CodeAlpha Store</p>
+  </footer>
+
+  <div id="cart-toast" class="cart-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const searchInput = document.getElementById("product-search");
+    const suggestionsBox = document.getElementById("search-suggestions");
+    let suggestionTimer;
+
+    function closeSuggestions() {
+      suggestionsBox.replaceChildren();
+      suggestionsBox.hidden = true;
+      searchInput.setAttribute("aria-expanded", "false");
+    }
+
+    searchInput.addEventListener("input", () => {
+      clearTimeout(suggestionTimer);
+
+      const query = searchInput.value.trim();
+
+      if (query.length < 2) {
+        closeSuggestions();
+        return;
+      }
+
+      suggestionTimer = setTimeout(async () => {
+        try {
+          const response = await fetch(
+            `{% url 'product_suggestions' %}?q=${encodeURIComponent(query)}`
+          );
+
+          if (!response.ok) {
+            closeSuggestions();
+            return;
+          }
+
+          const data = await response.json();
+          suggestionsBox.replaceChildren();
+
+          if (!data.suggestions.length) {
+            const emptyMessage = document.createElement("div");
+            emptyMessage.className = "suggestion-empty";
+            emptyMessage.textContent = "No matching products";
+            suggestionsBox.appendChild(emptyMessage);
+          } else {
+            data.suggestions.forEach((item) => {
+              const link = document.createElement("a");
+              link.className = "suggestion-item";
+              link.href = item.url;
+              link.setAttribute("role", "option");
+
+              const details = document.createElement("span");
+              details.className = "suggestion-details";
+
+              const name = document.createElement("strong");
+              name.textContent = item.name;
+
+              const category = document.createElement("small");
+              category.textContent = item.category;
+
+              const price = document.createElement("span");
+              price.className = "suggestion-price";
+              price.textContent = `₹${item.price}`;
+
+              details.append(name, category);
+              link.append(details, price);
+              suggestionsBox.appendChild(link);
+            });
+          }
+
+          suggestionsBox.hidden = false;
+          searchInput.setAttribute("aria-expanded", "true");
+        } catch (error) {
+          closeSuggestions();
+        }
+      }, 200);
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".search-form")) {
+        closeSuggestions();
+      }
+    });
+
+    searchInput.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeSuggestions();
+      }
+    });
+
+    const cartToast = document.getElementById("cart-toast");
+    let cartToastTimer;
+
+    function showCartToast(message, isSuccess) {
+      cartToast.textContent = message;
+      cartToast.classList.toggle("toast-error", !isSuccess);
+      cartToast.classList.add("toast-visible");
+
+      clearTimeout(cartToastTimer);
+      cartToastTimer = setTimeout(() => {
+        cartToast.classList.remove("toast-visible");
+      }, 2600);
+    }
+
+    document.querySelectorAll(".add-to-cart-form").forEach((form) => {
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const button = form.querySelector('button[type="submit"]');
+        const originalButtonContent = button.innerHTML;
+        button.disabled = true;
+        button.textContent = "Adding…";
+
+        try {
+          const response = await fetch(form.action, {
+            method: "POST",
+            body: new FormData(form),
+            headers: {
+              "X-Requested-With": "XMLHttpRequest",
+            },
+          });
+
+          const data = await response.json();
+
+          if (data.cart_count !== undefined) {
+            const count = document.querySelector(".cart-count");
+            const cartLink = document.querySelector(".cart-button");
+
+            if (count) {
+              count.textContent = data.cart_count;
+            }
+
+            if (cartLink) {
+              cartLink.setAttribute(
+                "aria-label",
+                `Open cart with ${data.cart_count} items`
+              );
+            }
+          }
+
+          showCartToast(data.message, data.success);
+        } catch (error) {
+          showCartToast("Could not add the item. Please try again.", false);
+        } finally {
+          button.innerHTML = originalButtonContent;
+          button.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

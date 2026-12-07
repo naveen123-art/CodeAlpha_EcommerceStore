@@ -1,0 +1,67 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order confirmed | CodeAlpha Store</title>
+  <link rel="stylesheet" href="{% static 'store/cart.css' %}?v=2">
+</head>
+<body>
+  <div class="page-background" aria-hidden="true">
+    <div class="orb orb-peach"></div>
+    <div class="orb orb-blue"></div>
+    <div class="orb orb-mint"></div>
+  </div>
+
+  <header class="cart-header glass-panel">
+    <a class="brand" href="{% url 'home' %}">
+      <span class="brand-name">CODEALPHA <span>STORE</span></span>
+      <span class="brand-tagline">Good finds, delivered.</span>
+    </a>
+    <a class="continue-link" href="{% url 'home' %}">
+      Continue shopping <span aria-hidden="true">↗</span>
+    </a>
+  </header>
+
+  <main class="cart-page">
+    <section class="order-confirmation glass-panel">
+      <div class="confirmation-icon" aria-hidden="true">✓</div>
+      <p class="eyebrow">ORDER PLACED</p>
+      <h1>Thank you for your order!</h1>
+      <p class="confirmation-number">
+        Order #{{ order.id }} · {{ order.created_at|date:"M j, Y" }}
+      </p>
+
+      <div class="confirmation-details">
+        <p><strong>Status:</strong> {{ order.get_status_display }}</p>
+        <p><strong>Payment method:</strong> {{ order.payment_label }}</p>
+        <p><strong>Total:</strong> ₹{{ order.total }}</p>
+        <p><strong>Delivery address:</strong> {{ order.shipping_address }}</p>
+      </div>
+
+      <div class="confirmation-items">
+        <h2>Items in this order</h2>
+
+        {% for item in order.items.all %}
+          <div class="confirmation-item">
+            <span>{{ item.product_name }} × {{ item.quantity }}</span>
+            <strong>₹{{ item.unit_price }}</strong>
+          </div>
+        {% empty %}
+          <p>No order items were found.</p>
+        {% endfor %}
+      </div>
+
+      <div class="confirmation-actions">
+        <a class="shop-button" href="{% url 'account' %}">View your orders</a>
+        <a class="continue-link" href="{% url 'home' %}">Continue shopping</a>
+      </div>
+
+      <p class="payment-note">
+        This is a demo order. No payment was charged.
+      </p>
+    </section>
+  </main>
+</body>
+</html>

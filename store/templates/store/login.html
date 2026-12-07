@@ -1,0 +1,78 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in | CodeAlpha Store</title>
+  <link rel="stylesheet" href="{% static 'store/login.css' %}">
+</head>
+<body>
+  <main class="login-scene">
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <a class="brand" href="{% url 'home' %}">
+      <span class="brand-name">CODEALPHA <span class="brand-store">STORE</span></span>
+      <span class="brand-tagline">Good finds, delivered.</span>
+    </a>
+
+    <section class="glass-card" aria-labelledby="login-title">
+      <div class="card-glow"></div>
+
+      <div class="logo-mark" aria-hidden="true">C</div>
+      <p class="eyebrow">WELCOME BACK</p>
+      <h1 id="login-title">Log in</h1>
+      <p class="subtitle">Your next great find is just around the corner.</p>
+
+      {% if error %}
+        <p class="error-message" role="alert">{{ error }}</p>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+
+        {% if request.GET.next %}
+          <input type="hidden" name="next" value="{{ request.GET.next }}">
+        {% endif %}
+
+        <label for="username">Username</label>
+        <input
+          id="username"
+          name="username"
+          type="text"
+          autocomplete="username"
+          placeholder="Enter your username"
+          required
+        >
+
+        <label for="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Enter your password"
+          required
+        >
+
+        <button class="login-button" type="submit">
+          Log in <span aria-hidden="true">↗</span>
+        </button>
+      </form>
+
+      <div class="divider"><span>NEW TO CODEALPHA?</span></div>
+
+      <a class="google-button create-account-button" href="{% url 'register' %}">
+        Create an account <span aria-hidden="true">↗</span>
+      </a>
+
+      <p class="helper-text">
+        Create an account to save your details and track your orders.
+      </p>
+    </section>
+
+    <p class="page-note">A brighter way to find your next favorite thing.</p>
+  </main>
+</body>
+</html>
